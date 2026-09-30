@@ -1,0 +1,10 @@
+# Whitelist: ignore everything except my own config
+/*
+!/.gitignore
+!/CLAUDE.md
+!/README.md
+!/settings.json
+!/skills/
+!/hooks/
+node_modules/
+.DS_Store

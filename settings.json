@@ -1,0 +1,47 @@
+{
+  "tui": "fullscreen",
+  "skipDangerousModePermissionPrompt": true,
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/emdash-guard.py"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ~/.claude/hooks/bash-guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Bash(csrutil disable*)",
+      "Bash(diskutil erase*)",
+      "Bash(mkfs *)",
+      "Bash(rm -rf $HOME*)",
+      "Bash(rm -rf /)",
+      "Bash(rm -rf /*)",
+      "Bash(rm -rf ~)",
+      "Bash(rm -rf ~/*)",
+      "Bash(sudo rm *)"
+    ]
+  },
+  "env": {
+    "GIT_AUTHOR_NAME": "Uden,Daan D.P.M. van",
+    "GIT_AUTHOR_EMAIL": "34892974+BL3CKM00N@users.noreply.github.com",
+    "GIT_COMMITTER_NAME": "Uden,Daan D.P.M. van",
+    "GIT_COMMITTER_EMAIL": "34892974+BL3CKM00N@users.noreply.github.com"
+  }
+}

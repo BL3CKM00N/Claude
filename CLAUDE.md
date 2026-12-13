@@ -41,7 +41,9 @@ Each service has a skill in `~/.claude/skills/<skill>/`. Run its script with no 
 # Git identity
 
 - Always commit as `Uden,Daan D.P.M. van <34892974+BL3CKM00N@users.noreply.github.com>`, no matter what a repo's local config says. Never pass `--author` or `-c user.*` with a different identity. Also enforced via `GIT_AUTHOR_*` / `GIT_COMMITTER_*` in `settings.json`.
+- Never add a `Co-Authored-By: Claude ... <noreply@anthropic.com>` line (or any other Claude co-author trailer) to commit messages.
 
 # Config layout
 
 - My own config in `~/.claude` is `CLAUDE.md`, `README.md` (index), `settings.json`, `skills/`, `hooks/`, `credentials/`. Everything else there is Claude runtime state.
+- `~/.claude` is a git repo (`origin` = `BL3CKM00N/Claude`, branch `main`). Whenever you change my config (CLAUDE.md, README.md, settings.json, skills, hooks), always commit and push it to `main` right away, without asking.

@@ -1,6 +1,6 @@
 # ~/.claude
 
-My Claude Code setup. The files below are mine; everything else in this folder (sessions, projects, cache, history, backups, ...) is Claude's own runtime state, leave it alone.
+My Claude Code setup, maintained together with Claude (Anthropic's AI assistant), which is credited as co-author on commits in this repo. The files below are mine; everything else in this folder (sessions, projects, cache, history, backups, ...) is Claude's own runtime state, leave it alone.
 
 ```
 README.md        this index

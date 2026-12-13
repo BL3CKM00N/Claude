@@ -41,7 +41,7 @@ Each service has a skill in `~/.claude/skills/<skill>/`. Run its script with no 
 # Git identity
 
 - Always commit as `Uden,Daan D.P.M. van <34892974+BL3CKM00N@users.noreply.github.com>`, no matter what a repo's local config says. Never pass `--author` or `-c user.*` with a different identity. Also enforced via `GIT_AUTHOR_*` / `GIT_COMMITTER_*` in `settings.json`.
-- Never mention Claude in commits or pull requests: no `Co-Authored-By` trailer, no "Generated with Claude Code" line, no other attribution. (Referring to a file such as `CLAUDE.md` by name is fine.)
+- Never mention Claude in commits or pull requests: no `Co-Authored-By` trailer, no "Generated with Claude Code" line, no other attribution. (Referring to a file such as `CLAUDE.md` by name is fine.) The one exception is my config repo `BL3CKM00N/Claude` (`~/.claude`): you may mention yourself there, and its commits end with `Co-Authored-By: Claude <noreply@anthropic.com>`. You are still not the author or committer.
 
 # Config layout
 

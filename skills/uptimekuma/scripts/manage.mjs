@@ -11,8 +11,10 @@
 //   delete <id> --yes
 //   clear-history --yes       wipe all heartbeats and stats, keep monitors
 //   notify-all <notifId> --yes   attach a notification channel to every monitor
-//   tags [--yes]          show/apply the label scheme (Public, Infra, Mail); dry run without --yes
+//   tags [--yes]          show/apply the label scheme (Public, Infra, Mail, AuxRoom); dry run without --yes
 //   seturl <id> <url> --yes   change a monitor's URL
+//   add <http|ping|port> <name> <target> [--port N] [--tag Public|Infra|Mail] [--ignore-tls] [--notify <id>] --yes
+//                        create one monitor (http target = URL, ping/port target = host); dry run without --yes
 //
 // Monitors are matched by exact name, so re-running apply is safe.
 
@@ -55,7 +57,7 @@ const defaults = {
 
 const [cmd, ...args] = process.argv.slice(2);
 const yes = args.includes("--yes");
-if (!cmd) { console.log(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(1, 15).map((l) => l.replace(/^\/\/ ?/, "")).join("\n")); process.exit(0); }
+if (!cmd) { console.log(readFileSync(new URL(import.meta.url), "utf8").split("\n").slice(1, 17).map((l) => l.replace(/^\/\/ ?/, "")).join("\n")); process.exit(0); }
 if (!base || !user || !pass) { console.error(`Set UPTIMEKUMA_BASE_URL, UPTIMEKUMA_USERNAME, UPTIMEKUMA_PASSWORD in ${file}`); process.exit(2); }
 
 const socket = io(base, { transports: ["websocket"], reconnection: false });
@@ -108,6 +110,7 @@ try {
       Public: { color: "#059669", names: ["CDN", "HomeAssistant", "Van Uden Electronics", "Bitwarden", "Zeldenroos Dev", "AuxRoom", "d44n.nl", "d44n.me", "d44n.dev", "flashba.ng"] },
       Infra: { color: "#4B5563", names: ["VPS Proxy", "Proxmox", "TrueNAS", "OPNsense", "Dokploy"] },
       Mail: { color: "#D97706", names: ["Mail", "Mail SMTP", "Mail IMAPS"] },
+      AuxRoom: { color: "#1DB954", names: ["AuxRoom", "AuxRoom watcher", "AuxRoom health"] },
     };
     const existing = (await call("getTags")).tags || [];
     for (const [tname, g] of Object.entries(GROUPS)) {
@@ -125,6 +128,26 @@ try {
     if (!id || !url || !list[id]) fail("usage: seturl <id> <url> --yes");
     if (!yes) console.log(`Would set monitor ${id} (${list[id].name}) URL ${list[id].url} -> ${url}. Re-run with --yes.`);
     else { const r = await call("editMonitor", { ...list[id], url }); console.log(r.ok ? "done" : `failed: ${r.msg}`); }
+  }
+  else if (cmd === "add") {
+    const pos = []; const opt = {};
+    for (let i = 0; i < args.length; i++) { const a = args[i]; if (a === "--yes" || a === "--ignore-tls") opt[a] = true; else if (["--port", "--tag", "--notify"].includes(a)) opt[a] = args[++i]; else pos.push(a); }
+    const [type, name, target] = pos;
+    if (!["http", "ping", "port"].includes(type) || !name || !target || (type === "port" && !opt["--port"])) fail("usage: add <http|ping|port> <name> <target> [--port N] [--tag Public|Infra|Mail] [--ignore-tls] [--notify <id>] --yes");
+    if (mons.some((m) => m.name === name)) fail(`A monitor named "${name}" already exists`);
+    const mon = type === "http" ? http(name, target, opt["--ignore-tls"] ? { ignoreTls: true } : {}) : type === "ping" ? { type, name, hostname: target } : { type, name, hostname: target, port: Number(opt["--port"]) };
+    if (opt["--notify"]) mon.notificationIDList = { [Number(opt["--notify"])]: true };
+    console.log(`${yes ? "Creating" : "Would create"} ${type} monitor "${name}" -> ${target}${opt["--port"] ? ":" + opt["--port"] : ""}${opt["--tag"] ? ` (tag ${opt["--tag"]})` : ""}`);
+    if (yes) {
+      const r = await call("add", { ...defaults, ...mon });
+      if (!r.ok) fail(`failed: ${r.msg}`);
+      console.log(`created (id ${r.monitorID})`);
+      if (opt["--tag"]) {
+        const tag = ((await call("getTags")).tags || []).find((x) => x.name === opt["--tag"]);
+        if (!tag) console.log(`tag "${opt["--tag"]}" not found, monitor left untagged`);
+        else { const t = await call("addMonitorTag", tag.id, r.monitorID, ""); console.log(t.ok ? "tagged" : `tag failed: ${t.msg}`); }
+      }
+    } else console.log("Dry run. Re-run with --yes.");
   }
   else fail(`Unknown command ${cmd}`);
 } catch (e) { fail(e.message); }
